@@ -26,9 +26,22 @@ def connect():
     return connection, channel
 
 
-def run_consumer(queue_name, startup_msg, shutdown_msg, on_message, durable=True, auto_delete=False):
+def run_consumer(
+    queue_name,
+    startup_msg,
+    shutdown_msg,
+    on_message,
+    durable=True,
+    auto_delete=False,
+    exclusive=False,
+):
     connection, channel = connect()
-    channel.queue_declare(queue=queue_name, durable=durable, auto_delete=auto_delete)
+    channel.queue_declare(
+        queue=queue_name,
+        durable=durable,
+        auto_delete=auto_delete,
+        exclusive=exclusive,
+    )
     channel.queue_bind(exchange=EXCHANGE_NAME, queue=queue_name)
     channel.basic_qos(prefetch_count=1)
     print(startup_msg, flush=True)

@@ -15,7 +15,7 @@ def main():
     parser.add_argument(
         "--ephemeral",
         action="store_true",
-        help="Dùng hàng đợi tạm (durable=False, auto_delete=True) để kiểm chứng mất tin nhắn",
+        help="Dùng hàng đợi tạm (durable=False, exclusive=True, auto_delete=True) để kiểm chứng mất tin nhắn",
     )
     parser.add_argument(
         "--no-dedup",
@@ -27,6 +27,7 @@ def main():
     queue_name = args.queue or (DEFAULT_EPHEMERAL_QUEUE if args.ephemeral else DEFAULT_QUEUE)
     durable = not args.ephemeral
     auto_delete = args.ephemeral
+    exclusive = args.ephemeral
 
     tong_tien_sv = defaultdict(int)
     da_xu_ly = set()
@@ -58,12 +59,13 @@ def main():
         queue_name=queue_name,
         startup_msg=(
             f"[Học phí] Đang lắng nghe queue '{queue_name}' "
-            f"(durable={durable}, dedup={not args.no_dedup}, đơn giá={args.don_gia:,} VND)..."
+            f"(durable={durable}, exclusive={exclusive}, dedup={not args.no_dedup}, đơn giá={args.don_gia:,} VND)..."
         ),
         shutdown_msg="Đã dừng Học phí.",
         on_message=handle,
         durable=durable,
         auto_delete=auto_delete,
+        exclusive=exclusive,
     )
 
 

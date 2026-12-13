@@ -120,7 +120,7 @@ def run_interactive(channel):
 
 def main():
     configure_utf8_stdio()
-    parser = argparse.ArgumentParser(description="Chương trình Đăng ký môn (Producer)")
+    parser = argparse.ArgumentParser(description="Chương trình Đăng ký môn (Publisher)")
     parser.add_argument("--sv", help="Mã sinh viên")
     parser.add_argument("--mon", help="Mã môn")
     parser.add_argument("--tc", type=int, help="Số tín chỉ")
@@ -131,7 +131,7 @@ def main():
     connection, channel = connect()
     try:
         history = load_history()
-        if args.sv and args.mon and args.tc:
+        if args.sv and args.mon and args.tc is not None:
             if args.tc <= 0:
                 raise SystemExit("Số tín chỉ phải > 0.")
             register_course(channel, history, args.sv, args.mon, args.tc)
